@@ -115,7 +115,7 @@
 <script>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { createTask } from '@/services/api'
+import { fetchTasks } from '@/services/api'
 
 export default {
   name: 'NewCardModal',
@@ -133,7 +133,7 @@ export default {
 
       error.value = ''
       try {
-        await createTask({
+        await fetchTasks({
           title: title.value,
           description: description.value,
         })

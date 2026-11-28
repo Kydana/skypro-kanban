@@ -41,7 +41,7 @@ import TaskModal from '@/components/PopBrowse/TaskModal.vue';
 import TaskDesk from '@/components/Main/TaskDesk.vue';
 import TaskColumn from '@/components/Column/TaskColumn.vue';
 import Task from '@/components/Card/Task.vue';
-import { fetchWords } from "@/services/api";
+import { fetchTasks } from "@/services/api";
 
 import '@/assets/css/main.css';
 
@@ -52,7 +52,7 @@ const error = ref('')
 const getWords = async () => {
    try {
       loading.value = true
-      const data = await fetchWords({
+      const data = await fetchTasks({
       token: 'bgc0b8awbwas6g5g5k5o5s5w606g37w3cc3bo3b83k39s3co3c83c03ck',
    })
 
