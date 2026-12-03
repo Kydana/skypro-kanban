@@ -23,16 +23,21 @@
 <script setup>
 import { useRouter } from 'vue-router';
 
-const router =useRouter()
+const router = useRouter();
 
-function logout(e) {
-  e.preventDefault()
-  localStorage.removeItem('userInfo')
-  router.push('/sign-up')
+function logout() {
+  // Удаляем все данные авторизации из хранилища
+  localStorage.removeItem('user');
+  localStorage.removeItem('token');
+
+  // Перенаправляем на страницу входа
+  router.push('/sign-in');
 }
+
 function stay() {
-  router.push('/')
+  router.push('/');
 }
+
 </script>
 
 <style scoped>
