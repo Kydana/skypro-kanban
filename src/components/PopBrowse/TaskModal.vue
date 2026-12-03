@@ -1,10 +1,9 @@
 <template>
-  <div class="pop-browse" id="popBrowse">
+  <div class="pop-browse" id="popBrowse" style="display: block;">
     <div class="pop-browse__container">
       <div class="pop-browse__block">
         <div class="pop-browse__content">
           <div class="pop-browse__top-block">
-            <!-- Название задачи — только текст, без input -->
             <h3 class="pop-browse__ttl">{{ task?.title || 'Название задачи' }}</h3>
             <div class="categories__theme theme-top _orange _active-category">
               <p class="_orange">{{ task?.topic || 'Без категории' }}</p>
@@ -97,7 +96,6 @@
             </div>
           </div>
 
-          <!-- Кнопки режима просмотра -->
           <div class="pop-browse__btn-browse" :class="{ _hide: isEditing }">
             <div class="btn-group">
               <button type="button" class="btn-browse__edit _btn-bor _hover03" @click="startEdit">
@@ -112,7 +110,6 @@
             </button>
           </div>
 
-          <!-- Кнопки режима редактирования -->
           <div class="pop-browse__btn-edit" :class="{ _hide: !isEditing }">
             <div class="btn-group">
               <button type="button" class="btn-edit__edit _btn-bg _hover01" @click="handleSave">
@@ -135,9 +132,7 @@
   </div>
 </template>
 
-<script>
-// import { postTask, editTask, deleteTask } from '@/services/api'
-
+<script setup>
 import { ref, computed, watch } from 'vue'
 
 const props = defineProps({
@@ -146,7 +141,7 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'save', 'delete'])
 
-const statuses = ['Нужно сделать', 'В работе', 'Тестирование', 'Готово']
+const statuses = ['Без статуса', 'Нужно сделать', 'В работе', 'Тестирование', 'Готово']
 const monthNames = [
   'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
   'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь',
@@ -160,6 +155,22 @@ const editedDate = ref(null)
 const currentMonth = ref(new Date().getMonth())
 const currentYear = ref(new Date().getFullYear())
 
+// Парсинг даты: поддерживаем «дд.мм.гггг» и ISO
+const parseRuDate = (str) => {
+  if (!str) return null
+  if (typeof str === 'string' && str.includes('.')) {
+    const [d, m, y] = str.split('.')
+    return new Date(+y, +m - 1, +d)
+  }
+  return new Date(str)
+}
+
+const formatRuDate = (date) => {
+  if (!date) return null
+  const d = new Date(date)
+  return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`
+}
+
 // При каждом открытии окна подтягиваем актуальные данные задачи
 watch(
   () => props.task,
@@ -168,11 +179,11 @@ watch(
     isEditing.value = false
     selectedStatus.value = task.status || statuses[0]
     editedDescription.value = task.description || ''
-    if (task.date) {
-      const d = new Date(task.date)
-      editedDate.value = new Date(d)
-      currentMonth.value = d.getMonth()
-      currentYear.value = d.getFullYear()
+    const parsed = parseRuDate(task.date)
+    if (parsed) {
+      editedDate.value = new Date(parsed)
+      currentMonth.value = parsed.getMonth()
+      currentYear.value = parsed.getFullYear()
     } else {
       editedDate.value = null
     }
@@ -189,12 +200,12 @@ function selectStatus(status) {
   selectedStatus.value = status
 }
 
-// ——— Календарь ———
+// Календарь
 const monthLabel = computed(() => `${monthNames[currentMonth.value]} ${currentYear.value}`)
 
 const calendarCells = computed(() => {
   const first = new Date(currentYear.value, currentMonth.value, 1)
-  const shift = (first.getDay() + 6) % 7 // неделя начинается с понедельника
+  const shift = (first.getDay() + 6) % 7
   const start = new Date(first)
   start.setDate(start.getDate() - shift)
 
@@ -246,31 +257,30 @@ function selectDay(cell) {
 
 const formattedDate = computed(() => {
   if (!editedDate.value) return '—'
-  const d = new Date(editedDate.value)
-  return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getFullYear()).slice(2)}`
+  return formatRuDate(editedDate.value).slice(0, 6) + formatRuDate(editedDate.value).slice(8) // дд.мм.гг
 })
 
-// ——— Действия кнопок ———
+// Действия кнопок
 function handleSave() {
   emit('save', {
     ...props.task,
     status: selectedStatus.value,
     description: editedDescription.value,
-    date: editedDate.value ? new Date(editedDate.value).toISOString() : null,
+    date: editedDate.value ? formatRuDate(editedDate.value) : null,
   })
   isEditing.value = false
 }
 
 function handleCancel() {
-  // откатываем поля к данным задачи
   selectedStatus.value = props.task?.status || statuses[0]
   editedDescription.value = props.task?.description || ''
-  editedDate.value = props.task?.date ? new Date(props.task.date) : null
+  const parsed = parseRuDate(props.task?.date)
+  editedDate.value = parsed ? new Date(parsed) : null
   isEditing.value = false
 }
 
 function handleClose() {
-  if (isEditing.value) handleCancel() // закрытие из редактирования = отмена правок
+  if (isEditing.value) handleCancel()
   emit('close')
 }
 

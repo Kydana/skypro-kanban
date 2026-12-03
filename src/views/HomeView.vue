@@ -12,7 +12,13 @@
     />
 
     <TaskModal
+      v-if="isTaskModalOpen"
+      :task="selectedTask"
+      @close="isTaskModalOpen = false"
+      @save="onSaveTask"
+      @delete="onDeleteTask"
     />
+
     <BaseHeader
       @open-exit-modal="showExitModal = true"
       @open-new-card-modal="isNewCardOpen = true"
@@ -25,18 +31,24 @@
         :title="column.title"
       >
 
-        <div v-if="getTasksByStatus(column.status).length === 0" class="empty-message">
+        <!-- <div v-if="getTasksByStatus(column.status).length === 0" class="empty-message">
           Задач нет
+        </div> -->
+
+        <div v-if="getTasksByStatus(column.status).length === 0" class="empty-message">
+          ПРОВЕРКА: колонка живая
         </div>
 
         <template v-else>
           <Task
             v-for="task in getTasksByStatus(column.status)"
             :key="task.id"
+            :task="task"
             :categoryName="task.topic"
             :categoryColor="getColorByTopic(task.topic)"
             :title="task.title"
             :date="task.date"
+            @open="openTask(task)"
           />
         </template>
       </TaskColumn>
@@ -73,15 +85,18 @@ export default {
     const showExitModal = ref(false);
     const isNewCardOpen = ref(false);
 
-    const words = ref([]);
-    const loading = ref(false);
-    const error = ref('');
+    //  Модалка задачи
+    const isTaskModalOpen = ref(false);
+    const selectedTask = ref(null);
 
-    const addTask = (newTask) => {
-      allTasks.value.push(newTask);
+    const openTask = (task) => {
+      selectedTask.value = task;
+      isTaskModalOpen.value = true;
     };
 
     const allTasks = ref([]);
+    const loading = ref(false);
+    const error = ref('');
 
     const getWords = async () => {
       try {
@@ -89,12 +104,11 @@ export default {
         const data = await fetchTasks({
           token: 'bgc0b8awbwas6g5g5k5o5s5w606g37w3cc3bo3b83k39s3co3c83c03ck',
         });
-
         if (data) {
           allTasks.value = Array.isArray(data) ? data : data.tasks || [];
         }
       } catch (err) {
-        error.value = err.message;
+        error.value = err.message
       } finally {
         loading.value = false;
       }
@@ -102,13 +116,25 @@ export default {
 
     onMounted(getWords);
 
+    // Сохранение: заменяем задачу в общем массиве по id —
+    // новый статус сам переставит карточку в нужную колонку
+    const onSaveTask = (updatedTask) => {
+      const index = allTasks.value.findIndex((t) => t.id === updatedTask.id);
+      if (index !== -1) {
+        allTasks.value.splice(index, 1, updatedTask);
+      }
+      isTaskModalOpen.value = false;
+    };
+
+    // Удаление
+    const onDeleteTask = (task) => {
+      allTasks.value = allTasks.value.filter((t) => t.id !== task.id);
+      isTaskModalOpen.value = false;
+    };
+
     const handleUpdateTasks = (updatedTasks) => {
       allTasks.value = updatedTasks;
     };
-
-    // const allTasks = ref([
-    //   { id: 1, title: "Тестовая задача", status: "Нужно сделать", topic: "Web Design", date: "22.09.2026" }
-    // ]);
 
     const columns = [
       { status: "Без статуса", title: "Без статуса" },
@@ -119,7 +145,7 @@ export default {
     ];
 
     const getTasksByStatus = (status) => {
-      return allTasks.value.filter(task => task.status === status);
+      return allTasks.value.filter((task) => task.status === status);
     };
 
     const getColorByTopic = (topic) => {
@@ -134,9 +160,15 @@ export default {
     return {
       showExitModal,
       isNewCardOpen,
-      columns,
+      isTaskModalOpen,
+      selectedTask,
+      openTask,
+      onSaveTask,
+      onDeleteTask,
       handleUpdateTasks,
-      addTask,
+      loading,
+      error,
+      columns,
       getTasksByStatus,
       getColorByTopic,
     };
