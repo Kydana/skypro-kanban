@@ -9,8 +9,13 @@
 					<router-link to="/"><img src="@/assets/images/logo_dark.png" alt="logo" /></router-link>
 				</div>
 				<nav class="header__nav" ref="headerNav">
-					<button class="header__btn-main-new _hover01" id="btnMainNew">
-            <router-link to="/add">Создать новую задачу</router-link>
+          <button
+            type="button"
+            class="header__btn-main-new _hover01"
+            id="btnMainNew"
+            @click="openNewCard"
+          >
+            Создать новую задачу
           </button>
 					<a href="#user-set-target" class="header__user _hover02" @click.prevent="toggleMenu">{{ userName }}</a>
 					<div v-if="isMenuOpen" class="header__pop-user-set pop-user-set" id="user-set-target">
@@ -35,7 +40,12 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 
-const emit = defineEmits(['open-exit-modal']);
+const emit = defineEmits(['open-exit-modal', 'open-new-card-modal']);
+
+const openNewCard = () => {
+  isMenuOpen.value = false;
+  emit('open-new-card-modal');
+};
 
 const isMenuOpen = ref(false);
 const headerNav = ref(null);
@@ -80,20 +90,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener('click', handleClickOutside);
 });
-
-
-// import { ref, defineEmits } from 'vue';
-
-// const isMenuOpen = ref(false);
-// const toggleMenu = () => {
-//   isMenuOpen.value =!isMenuOpen.value;
-// };
-
-// const emit = defineEmits(['open-exit-modal']);
-// const openExit = () => {
-//   isMenuOpen.value = false;
-//   emit('open-exit-modal');
-// };
 
 </script>
 

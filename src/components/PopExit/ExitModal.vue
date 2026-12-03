@@ -30,7 +30,7 @@ function logout() {
   localStorage.removeItem('user');
   localStorage.removeItem('token');
 
-  // Перенаправляем на страницу входа (проверьте точный путь в вашем router/index.js)
+  // Перенаправляем на страницу входа
   router.push('/sign-in');
 }
 
@@ -38,17 +38,6 @@ function stay() {
   router.push('/');
 }
 
-// const emit = defineEmits(['close'])
-// const router =useRouter()
-
-// function logout(e) {
-//   e.preventDefault()
-//   localStorage.removeItem('userInfo')
-//   router.push('/sign-up')
-// }
-// function stay() {
-//   emit('close')
-// }
 </script>
 
 <style scoped>

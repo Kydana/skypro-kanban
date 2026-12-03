@@ -1,9 +1,22 @@
 <template>
   <div class="wrapper">
-    <ExitModal v-if="showExitModal" @close="showExitModal = false"/>
-    <NewCardModal/>
-    <TaskModal/>
-    <BaseHeader @open-exit-modal="showExitModal = true"/>
+    <ExitModal
+      v-if="showExitModal"
+      @close="showExitModal = false"
+    />
+
+    <NewCardModal
+      v-if="isNewCardOpen"
+      @close="isNewCardOpen = false"
+      @update-tasks="handleUpdateTasks"
+    />
+
+    <TaskModal
+    />
+    <BaseHeader
+      @open-exit-modal="showExitModal = true"
+      @open-new-card-modal="isNewCardOpen = true"
+    />
 
     <TaskDesk>
       <TaskColumn
@@ -45,29 +58,6 @@ import { fetchTasks } from "@/services/api";
 
 import '@/assets/css/main.css';
 
-const words = ref([])
-const loading = ref(false)
-const error = ref('')
-
-const getWords = async () => {
-   try {
-      loading.value = true
-      const data = await fetchTasks({
-      token: 'bgc0b8awbwas6g5g5k5o5s5w606g37w3cc3bo3b83k39s3co3c83c03ck',
-   })
-
-   if (data) words.value = data
-
-   } catch (err) {
-      error.value = err.message
-
-   } finally {
-      loading.value = false
-   }
-}
-
-onMounted(getWords)
-
 export default {
   name: 'HomeView',
   components: {
@@ -81,10 +71,44 @@ export default {
   },
   setup() {
     const showExitModal = ref(false);
+    const isNewCardOpen = ref(false);
 
-    const allTasks = ref([
-      { id: 1, title: "Тестовая задача", status: "Нужно сделать", topic: "Web Design", date: "22.09.2026" }
-    ]);
+    const words = ref([]);
+    const loading = ref(false);
+    const error = ref('');
+
+    const addTask = (newTask) => {
+      allTasks.value.push(newTask);
+    };
+
+    const allTasks = ref([]);
+
+    const getWords = async () => {
+      try {
+        loading.value = true;
+        const data = await fetchTasks({
+          token: 'bgc0b8awbwas6g5g5k5o5s5w606g37w3cc3bo3b83k39s3co3c83c03ck',
+        });
+
+        if (data) {
+          allTasks.value = Array.isArray(data) ? data : data.tasks || [];
+        }
+      } catch (err) {
+        error.value = err.message;
+      } finally {
+        loading.value = false;
+      }
+    };
+
+    onMounted(getWords);
+
+    const handleUpdateTasks = (updatedTasks) => {
+      allTasks.value = updatedTasks;
+    };
+
+    // const allTasks = ref([
+    //   { id: 1, title: "Тестовая задача", status: "Нужно сделать", topic: "Web Design", date: "22.09.2026" }
+    // ]);
 
     const columns = [
       { status: "Без статуса", title: "Без статуса" },
@@ -109,7 +133,10 @@ export default {
 
     return {
       showExitModal,
+      isNewCardOpen,
       columns,
+      handleUpdateTasks,
+      addTask,
       getTasksByStatus,
       getColorByTopic,
     };

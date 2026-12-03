@@ -19,20 +19,43 @@ export async function fetchTasks({ token }) {
 }
 
 // Добавить новую задачу
+// export async function postTask({ token, task }) {
+//   try {
+//     const response = await axios.post(API_URL, task, {
+//       headers: {
+//         Authorization: `Bearer ${token}`,
+//         'Content-Type': '',
+//       },
+//     });
+//     return response.data.tasks;
+//   } catch (error) {
+//     throw new Error(error.response?.data?.error || 'Ошибка при создании задачи', {
+//       cause: error,
+//     });
+//   }
+// }
 export async function postTask({ token, task }) {
-  try {
-    const response = await axios.post(API_URL, task, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': '',
-      },
-    });
-    return response.data.tasks;
-  } catch (error) {
-    throw new Error(error.response?.data?.error || 'Ошибка при создании задачи', {
-      cause: error,
-    });
+  const response = await fetch(API_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      title: task.title,
+      topic: task.topic,
+      status: task.status,
+      description: task.description,
+      date: task.date,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error || 'Ошибка при создании задачи');
   }
+
+  const data = await response.json();
+  return data.tasks;
 }
 
 // Редактировать задачу
